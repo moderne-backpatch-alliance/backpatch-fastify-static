@@ -13,6 +13,8 @@ const dirList = require('./lib/dirList')
 
 const endForwardSlashRegex = /\/$/u
 const asteriskRegex = /\*/gu
+const dotDotSegmentRegex = /(?:^|[\\/])\.\.(?:[\\/]|$)/u
+const leadingDotDotSegmentRegex = /^\/?\.\.(?:[\\/]|$)/u
 
 const supportedEncodings = ['br', 'gzip', 'deflate']
 send.mime.default_type = 'application/octet-stream'
@@ -122,7 +124,12 @@ async function fastifyStatic (fastify, opts) {
         method: ['HEAD', 'GET'],
         path: prefix + '*',
         handler (req, reply) {
-          pumpSendToReply(req, reply, '/' + req.params['*'], sendOptions.root)
+          const pathname = '/' + req.params['*']
+          if (hasConsumedDotDotSegment(req.raw.url, pathname)) {
+            return reply.send(forbiddenPathError())
+          }
+
+          pumpSendToReply(req, reply, pathname, sendOptions.root)
         }
       })
       if (opts.redirect === true && prefix !== opts.prefix) {
@@ -205,6 +212,12 @@ async function fastifyStatic (fastify, opts) {
       }
     } else if (path.isAbsolute(pathname) === false) {
       return reply.callNotFound()
+    }
+
+    // @fastify/send rejects leading ".." segments, but it normalizes
+    // non-leading ones away before its guard runs.
+    if (dotDotSegmentRegex.test(pathname) && !leadingDotDotSegmentRegex.test(pathname)) {
+      return reply.send(forbiddenPathError())
     }
 
     if (allowedPath && !allowedPath(pathname, options.root, request)) {
@@ -510,6 +523,16 @@ function getContentType (path) {
 }
 
 /**
+ * @returns {Error & { status?: number, statusCode?: number }}
+ */
+function forbiddenPathError () {
+  const error = new Error('Forbidden')
+  error.status = 403
+  error.statusCode = 403
+  return error
+}
+
+/**
  * @param {string} pathname
  * @param {*} root
  * @param {import("./types").FastifyStaticOptions['index']} [indexFiles]
@@ -569,6 +592,24 @@ function getRedirectUrl (url) {
     const err = new Error(`Invalid redirect URL: ${url}`)
     err.statusCode = 400
     throw err
+  } /* c8 ignore stop */
+}
+
+/**
+ * @param {string} url
+ * @param {string} pathname
+ * @returns {boolean}
+ */
+function hasConsumedDotDotSegment (url, pathname) {
+  const questionMark = url.indexOf('?')
+  const pathnameEnd = questionMark === -1 ? url.length : questionMark
+
+  try {
+    // Check the full raw URL path, because route params can consume a
+    // dot-dot segment before the suffix is passed to @fastify/send.
+    return dotDotSegmentRegex.test(decodeURI(url.slice(0, pathnameEnd))) && !leadingDotDotSegmentRegex.test(pathname)
+  } /* c8 ignore start */ catch {
+    return false
   } /* c8 ignore stop */
 }
 
