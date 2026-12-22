@@ -1,6 +1,6 @@
 {
   "name": "@fastify/static",
-  "version": "8.3.1-backpatch-00003",
+  "version": "8.3.1-backpatch-00004",
   "description": "Plugin for serving static files as fast as possible.",
   "main": "index.js",
   "type": "commonjs",
