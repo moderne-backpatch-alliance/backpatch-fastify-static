@@ -1,0 +1,21 @@
+schema: osera-patch-evidence/0.1.0
+producer: moderne
+release: 8.3.1-backpatch-00001
+baseline: v8.3.0+backpatch.baseline
+fixes:
+  - cve: CVE-2026-15074
+    upstream_fix_url: https://github.com/fastify/fastify-static/commit/db4276f846ba56b21f93768cd6636ee5e2fc58b1
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-15074
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-fastify-static/commit/0d3a8eb067ac
+    basis: adapted
+    artifacts:
+      - "@fastify/static"
+    note: "New in this release; upstream's fix in 10.1.1, adapted to 8.3.0. A path with a parent-directory segment anywhere in it is now refused with a 403 before the file is looked up, whether it comes from the request URL, from a segment a route prefix parameter consumed, or from sendFile or download, so a route guard on a URL prefix can no longer be bypassed by a path that resolves into that prefix. Affects you if you call `reply.sendFile` or `reply.download` with a path that has a parent-directory segment, or if clients request static files through URLs that still hold one. @fastify/static now answers such a path with a 403 Forbidden error instead of resolving it inside the root (CVE-2026-15074). The error goes through your error handler, and a URL that ended in such a segment no longer redirects. Normalize the path in your application, for example with `path.posix.normalize`, before passing it to `sendFile` or `download`."
+tests:
+  commit: 0d3a8eb067ac2a1669c2cb65ea1de2494a24f3a8
+  command: npm install --ignore-scripts --before=2025-10-17T16:23:14Z for the tag's package.json, npm pack --ignore-scripts at the tested commit, then node --test --test-reporter=junit on each test/*.test.js file of the tested commit against the packed package, and tsd; the per-file reports merged into one JUnit report
+  runtime: Node.js v22.23.2, npm 10.9.8, tsd 0.33.0, macOS 27.2 arm64
+  report: static-8.3.1-backpatch-00001-tests.zip
+  report_sha256: 1e25441ae4fc29c0650135b12120cd8899f3a71e8812f77e5f262337233a640c
+  result: pass
+  note: "upstream's node --test files (test/*.test.js, each file alone) plus its test:typescript script (tsd), on the packed package with the tested commit's test/ at the tested commit: 251 tests, 251 passed, 0 failed, 0 skipped. The tag ships no lockfile; dev and runtime dependencies are the tag's package.json resolved as of the 8.3.0 publish time (npm install --before 2025-10-17T16:23:14Z). The CVE tests (test/static.test.js), with this release's production lines reverted at the tested commit: 209 tests, 205 passed, 4 failed, 0 skipped, test files exiting non-zero: test/static.test.js; with them: 209 tests, 209 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named fastify-static, 70 of npmjs's 73 files for 8.3.0 are identical; the rest are index.js, package.json, test/static.test.js. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
