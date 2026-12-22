@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 8.3.1-backpatch-00003
+release: 8.3.1-backpatch-00004
 baseline: v8.3.0+backpatch.baseline
 fixes:
   - cve: CVE-2026-15074
@@ -26,12 +26,20 @@ fixes:
     basis: adapted
     artifacts:
       - "@fastify/static"
-    note: "New in this release; upstream's fix in 9.1.1 (cc7b7f7, 32af863, 7f92da5), adapted to 8.3.0. It closes the advisory: @fastify/static vulnerable to route guard bypass via encoded path separators."
+    note: "Carried from 8.3.1-backpatch-00003; upstream's fix in 9.1.1 (cc7b7f7, 32af863, 7f92da5), adapted to 8.3.0. It closes the advisory: @fastify/static vulnerable to route guard bypass via encoded path separators."
+  - cve: CVE-2026-7120
+    upstream_fix_url: https://github.com/fastify/fastify-static/commit/878c72e920fabacf7e37739bf78057044717bf63
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2026-7120
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-fastify-static/commit/210f3b61b379
+    basis: backport
+    artifacts:
+      - "@fastify/static"
+    note: "New in this release; upstream's fix in 10.1.2. It closes the advisory: @fastify/static vulnerable to Authorization Bypass via Non-Canonical URL Paths."
 tests:
-  commit: 39d5ad23da582fc6a392d9104c8ca8531e485fbd
+  commit: 210f3b61b3790c788a1d862e20d039ca0fc150a1
   command: npm install --ignore-scripts --before=2025-10-17T16:23:14Z for the tag's package.json, npm pack --ignore-scripts at the tested commit, then node --test --test-reporter=junit on each test/*.test.js file of the tested commit against the packed package, and tsd; the per-file reports merged into one JUnit report
   runtime: Node.js v22.23.2, npm 10.9.8, tsd 0.33.0, macOS 27.2 arm64
-  report: static-8.3.1-backpatch-00003-tests.zip
-  report_sha256: 445d7f8a6c9978521b7217ef7a78b7a1c0af267aea15471a97feb94ed44a936b
+  report: static-8.3.1-backpatch-00004-tests.zip
+  report_sha256: 4c704713f78f3ac388d3eddbc2f72a56c6ca2f88017895686eb82b36b10c2415
   result: pass
-  note: "upstream's node --test files (test/*.test.js, each file alone) plus its test:typescript script (tsd), on the packed package with the tested commit's test/ at the tested commit: 263 tests, 263 passed, 0 failed, 0 skipped. The tag ships no lockfile; dev and runtime dependencies are the tag's package.json resolved as of the 8.3.0 publish time (npm install --before 2025-10-17T16:23:14Z). The CVE tests (test/static.test.js), with this release's production lines reverted at the tested commit: 217 tests, 210 passed, 7 failed, 0 skipped, test files exiting non-zero: test/static.test.js; with them: 217 tests, 217 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named fastify-static, 68 of npmjs's 73 files for 8.3.0 are identical; the rest are index.js, lib/dirList.js, package.json, test/dir-list.test.js, test/static.test.js. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's node --test files (test/*.test.js, each file alone) plus its test:typescript script (tsd), on the packed package with the tested commit's test/ at the tested commit: 270 tests, 270 passed, 0 failed, 0 skipped. The tag ships no lockfile; dev and runtime dependencies are the tag's package.json resolved as of the 8.3.0 publish time (npm install --before 2025-10-17T16:23:14Z). The CVE tests (test/static.test.js), with this release's production lines reverted at the tested commit: 224 tests, 222 passed, 2 failed, 0 skipped, test files exiting non-zero: test/static.test.js; with them: 224 tests, 224 passed, 0 failed, 0 skipped. Built with npm pack (no build step) in a directory named fastify-static, 67 of npmjs's 73 files for 8.3.0 are identical; the rest are README.md, index.js, lib/dirList.js, package.json, test/dir-list.test.js, test/static.test.js. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
